@@ -2178,7 +2178,7 @@ async function forwardataTCP(host, portNum, rawData, ws, respHeader, remoteConnW
 	const ctx代理全局 = 反代上下文.代理全局 !== undefined ? 反代上下文.代理全局 : false;
 	const ctx代理参数 = 反代上下文.代理参数 || {};
 	const ctx反代兜底 = 反代上下文.反代兜底 !== undefined ? 反代上下文.反代兜底 : true;
-	const ctx反代全局 = 反代上下文.反代全局 === true;
+	const 反代全局模式 = 反代上下文.反代全局 === true;
 	let 反代数组索引 = 0;
 	log(`[TCP转发] 目标: ${host}:${portNum} | 反代IP: ${ctx反代IP} | 反代兜底: ${ctx反代兜底 ? '是' : '否'} | 反代类型: ${ctx代理类型 || 'proxyip'} | 全局: ${ctx代理全局 ? '是' : '否'}`);
 	const 连接超时毫秒 = 1000;
@@ -2436,7 +2436,7 @@ async function forwardataTCP(host, portNum, rawData, ws, respHeader, remoteConnW
 	}
 	remoteConnWrapper.retryConnect = async () => connecttoPry(!已通过代理发送首包);
 
-	if (ctx反代全局 && !ctx代理类型) {
+	if (反代全局模式 && !ctx代理类型) {
 		log(`[TCP转发] 启用全局反代，跳过直连`);
 		await connecttoPry();
 		if (仅建立连接) return remoteConnWrapper.socket;
@@ -6281,12 +6281,12 @@ async function 反代参数获取(url, uuid, 默认反代IP = '', 默认反代�
 		}
 	}
 
-	// 多 proxyip 保持书写顺序，顺序故障转移，不再随机抽取
+	// 多个反代地址保持书写顺序，顺序故障转移，不再随机抽取
 	const 整理反代列表 = (值) => {
 		if (值 == null || 值 === '') return 值;
 		值 = String(值);
 		if (值.includes('?')) 值 = 值.split('?')[0].trim();
-		return 值.split(',').map((item) => item.trim()).filter(Boolean).join(',');
+		return 值.split(',').map((条目) => 条目.trim()).filter(Boolean).join(',');
 	};
 
 	let 查询反代IP = searchParams.get('全局反代') ?? searchParams.get('proxyip');
