@@ -47,7 +47,7 @@ if (!src.includes(pathAnchor)) {
 	process.exit(1);
 }
 
-if (!src.includes(socketsAnchor)) {
+if (!src.includes(SocketsAnchor)) {
 	console.error('overlay failed: 找不到 Cloudflare_Sockets 锚点，上游可能改了 connectDirect 调用');
 	process.exit(1);
 }
