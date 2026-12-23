@@ -2453,7 +2453,9 @@ async function forwardataTCP(host, portNum, rawData, ws, respHeader, remoteConnW
 			log(`[TCP转发] 尝试直连到: ${host}:${portNum}`);
 			const 世代连接 = 开始TCP连接世代(remoteConnWrapper);
 			直连世代 = 世代连接.generation;
+			// >>> LOCAL-CUSTOM: connectDirect-false
 			const initialSocket = await connectDirect(host, portNum, rawData, false);
+			// <<< LOCAL-CUSTOM: connectDirect-false
 			await 安装当前连接(initialSocket, 直连世代, 世代连接.downlinkDrain, async () => {
 				if (remoteConnWrapper.generation !== 直连世代 || remoteConnWrapper.socket !== initialSocket) return;
 				await connecttoPry();
