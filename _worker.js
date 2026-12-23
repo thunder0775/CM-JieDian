@@ -2437,7 +2437,7 @@ async function forwardataTCP(host, portNum, rawData, ws, respHeader, remoteConnW
 	remoteConnWrapper.retryConnect = async () => connecttoPry(!已通过代理发送首包);
 
 	if (ctx反代全局 && !ctx代理类型) {
-		log(`[TCP转发] 启用 gproxyip 全局反代，跳过直连`);
+		log(`[TCP转发] 启用全局反代，跳过直连`);
 		await connecttoPry();
 		if (仅建立连接) return remoteConnWrapper.socket;
 	} else if (ctx代理类型 && (ctx代理全局 || SOCKS5白名单.some(p => new RegExp(`^${p.replace(/\*/g, '.*')}$`, 'i').test(host)))) {
@@ -6289,8 +6289,8 @@ async function 反代参数获取(url, uuid, 默认反代IP = '', 默认反代�
 		return 值.split(',').map((item) => item.trim()).filter(Boolean).join(',');
 	};
 
-	let 查询反代IP = searchParams.get('gproxyip') ?? searchParams.get('proxyip');
-	if (searchParams.get('gproxyip') !== null) 启用反代全局 = true;
+	let 查询反代IP = searchParams.get('全局反代') ?? searchParams.get('proxyip');
+	if (searchParams.get('全局反代') !== null) 启用反代全局 = true;
 	if (查询反代IP !== null) {
 		查询反代IP = 整理反代列表(查询反代IP);
 		if (!解析代理URL(查询反代IP)) {
@@ -6310,8 +6310,8 @@ async function 反代参数获取(url, uuid, 默认反代IP = '', 默认反代�
 			我的SOCKS5账号 = 匹配[2].split('/')[0];
 			启用SOCKS5反代 = 类型.includes('sstp') ? 'sstp' : (类型.includes('turn') ? 'turn' : (类型.includes('https') ? 'https' : (类型.includes('http') ? 'http' : 'socks5')));
 			if (类型.startsWith('g')) 启用SOCKS5全局反代 = true;
-		} else if ((匹配 = /\/(gproxyip[.=]|proxyip[.=]|pyip=|ip=)([^?#\s]+)/.exec(pathLower))) {
-			if (匹配[1].startsWith('gproxyip')) 启用反代全局 = true;
+		} else if ((匹配 = /\/(全局反代[.=]|proxyip[.=]|pyip=|ip=)([^?#\s]+)/.exec(pathLower))) {
+			if (匹配[1].startsWith('全局反代')) 启用反代全局 = true;
 			let 路径反代值 = 提取路径值(匹配[2]);
 			路径反代值 = 整理反代列表(路径反代值);
 			if (!解析代理URL(路径反代值)) {
