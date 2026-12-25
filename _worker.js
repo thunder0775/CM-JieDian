@@ -413,6 +413,15 @@ export default {
 								//   - IPv4: 166.0.188.128:443#Los Angeles 或 166.0.188.128
 								//   - IPv6: [2606:4700::]:443#CMCC 或 [2606:4700::]
 								const regex = /^(\[[\da-fA-F:]+\]|[\d.]+|[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*)(?::(\d+))?(?:#(.+))?$/;
+								// 双填:住宅IP:端口#备注 入口与proxyip同地址；全局:优选IP:端口>住宅IP:端口#备注 入口优选、出口走全局反代，多住宅用|分隔按顺序故障转移
+								let 节点类型 = '', 全局反代地址 = '';
+								if (原始地址.startsWith('双填:')) { 节点类型 = '双填'; 原始地址 = 原始地址.slice(3); }
+								else if (原始地址.startsWith('全局:') && 原始地址.includes('>')) {
+									const 分隔位置 = 原始地址.indexOf('>'), 反代部分 = 原始地址.slice(分隔位置 + 1);
+									全局反代地址 = 反代部分.split('#')[0].replace(/\|/g, ',');
+									原始地址 = 原始地址.slice(3, 分隔位置) + (反代部分.includes('#') ? '#' + 反代部分.split('#').slice(1).join('#') : '');
+									if (!全局反代地址.split(',').every(条目 => regex.test(条目))) { console.warn(`[订阅内容] 全局反代地址不规范已忽略: ${反代部分}`); return null; }
+								}
 								const match = 原始地址.match(regex);
 
 								let 节点地址, 节点端口 = "443", 节点备注;
@@ -439,6 +448,8 @@ export default {
 									} catch (error) {
 										console.warn(`[订阅内容] 链式代理解析失败，已忽略该指令: ${链式代理匹配[0]} (${error && error.message ? error.message : error})`);
 									}
+								} else if (节点类型 === '双填' || 全局反代地址) {
+									完整节点路径 = (`${config_JSON.PATH}/${节点类型 === '双填' ? `proxyip=${节点地址}:${节点端口}` : `全局反代=${全局反代地址}`}`).replace(/\/\//g, '/') + (config_JSON.启用0RTT ? '?ed=2560' : '');
 								} else if (反代IP池.length > 0) {
 									const 匹配到的反代IP = 反代IP池.find(p => p.includes(节点地址));
 									if (匹配到的反代IP) 完整节点路径 = (`${config_JSON.PATH}/proxyip=${匹配到的反代IP}`).replace(/\/\//g, '/') + (config_JSON.启用0RTT ? '?ed=2560' : '');
