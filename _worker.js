@@ -449,7 +449,7 @@ export default {
 										console.warn(`[订阅内容] 链式代理解析失败，已忽略该指令: ${链式代理匹配[0]} (${error && error.message ? error.message : error})`);
 									}
 								} else if (节点类型 === '双填' || 全局反代地址) {
-									完整节点路径 = (`${config_JSON.PATH}/${节点类型 === '双填' ? `proxyip=${节点地址}:${节点端口}` : `全局反代=${全局反代地址}`}`).replace(/\/\//g, '/') + (config_JSON.启用0RTT ? '?ed=2560' : '');
+									完整节点路径 = (`${config_JSON.PATH}/${节点类型 === '双填' ? `proxyip=${节点地址}:${节点端口}` : `${encodeURIComponent('全局反代')}=${全局反代地址}`}`).replace(/\/\//g, '/') + (config_JSON.启用0RTT ? '?ed=2560' : '');
 								} else if (反代IP池.length > 0) {
 									const 匹配到的反代IP = 反代IP池.find(p => p.includes(节点地址));
 									if (匹配到的反代IP) 完整节点路径 = (`${config_JSON.PATH}/proxyip=${匹配到的反代IP}`).replace(/\/\//g, '/') + (config_JSON.启用0RTT ? '?ed=2560' : '');
